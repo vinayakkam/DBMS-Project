@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Profile — ShopEasy{% endblock %}
+{% block extra_css %}
+.profile-wrap{display:grid;grid-template-columns:300px 1fr;gap:1.5rem;align-items:start;}
+.profile-card{background:var(--s2);border:1px solid var(--border);border-radius:var(--r3);overflow:hidden;}
+.profile-top{
+  padding:2rem;text-align:center;
+  background:linear-gradient(135deg,rgba(129,140,248,.12),rgba(244,114,182,.08));
+  border-bottom:1px solid var(--border);
+}
+.big-avatar{
+  width:70px;height:70px;border-radius:50%;
+  background:linear-gradient(135deg,var(--a1),var(--a2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.8rem;font-weight:800;color:#fff;margin:0 auto 1rem;
+  box-shadow:0 8px 24px rgba(129,140,248,.3);
+}
+.profile-name{font-family:'Clash Display',sans-serif;font-size:1.25rem;font-weight:700;margin-bottom:.2rem;}
+.profile-email{color:var(--text3);font-size:.82rem;}
+.profile-stats{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--border);}
+.ps{padding:.9rem .5rem;text-align:center;border-right:1px solid var(--border);}
+.ps:last-child{border-right:none;}
+.ps-num{font-family:'Clash Display',sans-serif;font-size:1.2rem;font-weight:700;color:var(--a1);}
+.ps-lbl{font-size:.68rem;color:var(--text3);margin-top:.1rem;}
+.edit-form{padding:1.5rem;}
+.order-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.8rem 1.25rem;border-bottom:1px solid var(--border);
+}
+.order-row:last-child{border-bottom:none;}
+.or-left{}
+.or-id{font-weight:700;font-size:.88rem;color:var(--a1);}
+.or-date{font-size:.76rem;color:var(--text3);}
+.or-right{text-align:right;}
+.or-amt{font-family:'Clash Display',sans-serif;font-weight:700;font-size:.95rem;}
+.or-items{font-size:.74rem;color:var(--text3);}
+@media(max-width:700px){.profile-wrap{grid-template-columns:1fr;}}
+{% endblock %}
+{% block content %}
+<div class="container anim">
+  <div style="font-family:'Clash Display',sans-serif;font-size:1.8rem;font-weight:700;margin-bottom:1.5rem;">👤 My Profile</div>
+
+  <div class="profile-wrap">
+    <!-- LEFT -->
+    <div>
+      <div class="profile-card anim">
+        <div class="profile-top">
+          <div class="big-avatar">{{ user[1][0].upper() }}</div>
+          <div class="profile-name">{{ user[1] }}</div>
+          <div class="profile-email">{{ user[2] }}</div>
+        </div>
+        <div class="profile-stats">
+          <div class="ps"><div class="ps-num">{{ orders|length }}</div><div class="ps-lbl">Orders</div></div>
+          <div class="ps"><div class="ps-num">{{ wish_count }}</div><div class="ps-lbl">Wishlist</div></div>
+          <div class="ps"><div class="ps-num">₹{{ "%.0f"|format(total_spend) }}</div><div class="ps-lbl">Spent</div></div>
+        </div>
+        <div class="edit-form">
+          <div style="font-family:'Clash Display',sans-serif;font-weight:600;font-size:.9rem;margin-bottom:1rem;">✏️ Edit Profile</div>
+          <form method="POST" action="{{ url_for('update_profile') }}">
+            <div class="fg">
+              <label class="fl">Full Name</label>
+              <input type="text" name="name" class="fi" value="{{ user[1] }}" required>
+            </div>
+            <div class="fg">
+              <label class="fl">Phone</label>
+              <input type="text" name="phone" class="fi" value="{{ user[3] or '' }}" placeholder="+91 XXXXXXXXXX">
+            </div>
+            <div class="fg">
+              <label class="fl">Delivery Address</label>
+              <textarea name="address" class="fi">{{ user[4] or '' }}</textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Save Changes</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div>
+      <div class="card anim2">
+        <div class="card-hd">📦 Order History</div>
+        {% if orders %}
+          {% for o in orders %}
+          <div class="order-row">
+            <div class="or-left">
+              <div class="or-id">#{{ o[0] }}</div>
+              <div class="or-date">{{ o[1] }} · {{ o[4] }} item{{ 's' if o[4] != 1 }}</div>
+            </div>
+            <div style="flex:1;padding:0 1rem;">
+              {% if o[3] == 'confirmed'  %}<span class="tag tag-green">✅ Confirmed</span>
+              {% elif o[3] == 'shipped'  %}<span class="tag tag-blue">🚚 Shipped</span>
+              {% elif o[3] == 'delivered'%}<span class="tag tag-purple">🎉 Delivered</span>
+              {% else %}<span class="tag tag-yellow">⏳ {{ o[3]|title }}</span>{% endif %}
+            </div>
+            <div class="or-right">
+              <div class="or-amt">₹{{ "%.2f"|format(o[2]) }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+        <div class="empty"><div class="empty-icon">📭</div>No orders yet</div>
+        {% endif %}
+      </div>
+
+      <div class="card anim3" style="margin-top:1.5rem;">
+        <div class="card-hd">🔐 Account Info</div>
+        <div style="padding:1.25rem;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div>
+              <div class="fl">Member Since</div>
+              <div style="font-weight:600;">{{ user[5].strftime('%b %Y') if user[5] else '—' }}</div>
+            </div>
+            <div>
+              <div class="fl">Account Status</div>
+              <span class="tag tag-green">✅ Active</span>
+            </div>
+          </div>
+          <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);">
+            <a href="{{ url_for('logout') }}" class="btn btn-danger">🚪 Logout</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

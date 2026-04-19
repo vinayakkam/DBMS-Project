@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed — ShopEasy{% endblock %}
+{% block extra_css %}
+.success-wrap{min-height:calc(100vh - 60px);display:flex;align-items:center;justify-content:center;padding:2rem;}
+.success-box{width:100%;max-width:520px;text-align:center;animation:fadeUp .6s ease both;}
+.success-ring{
+  width:96px;height:96px;border-radius:50%;
+  background:linear-gradient(135deg,var(--a3),#22c55e);
+  display:flex;align-items:center;justify-content:center;
+  font-size:2.8rem;margin:0 auto 1.5rem;
+  box-shadow:0 0 0 12px rgba(52,211,153,.12),0 0 0 24px rgba(52,211,153,.06);
+  animation:ringPulse 2.5s ease infinite;
+}
+@keyframes ringPulse{0%,100%{box-shadow:0 0 0 12px rgba(52,211,153,.12),0 0 0 24px rgba(52,211,153,.06);}50%{box-shadow:0 0 0 20px rgba(52,211,153,.08),0 0 0 36px rgba(52,211,153,.03);}}
+.success-title{font-family:'Clash Display',sans-serif;font-size:2.2rem;font-weight:800;margin-bottom:.5rem;}
+.success-sub{color:var(--text2);font-size:.95rem;margin-bottom:2rem;line-height:1.6;}
+.order-card{background:var(--s2);border:1px solid var(--border);border-radius:var(--r2);margin-bottom:1.75rem;overflow:hidden;}
+.oc-hd{background:linear-gradient(135deg,rgba(52,211,153,.1),rgba(129,140,248,.08));padding:1rem 1.25rem;border-bottom:1px solid var(--border);font-family:'Clash Display',sans-serif;font-weight:700;}
+.oc-row{display:flex;justify-content:space-between;align-items:center;padding:.7rem 1.25rem;border-bottom:1px solid rgba(34,34,58,.4);font-size:.88rem;}
+.oc-row:last-child{border-bottom:none;}
+.oc-lbl{color:var(--text2);}
+.oc-val{font-weight:600;}
+.confetti-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999;}
+{% endblock %}
+{% block content %}
+<canvas class="confetti-canvas" id="cc"></canvas>
+<div class="success-wrap">
+  <div class="success-box">
+    <div class="success-ring">✅</div>
+    <div class="success-title">Order Placed! 🎉</div>
+    <div class="success-sub">
+      Thank you, <strong>{{ session['user_name'].split()[0] }}</strong>!<br>
+      Your order has been confirmed and is being processed.
+    </div>
+    <div class="order-card">
+      <div class="oc-hd">📦 Order Details</div>
+      <div class="oc-row"><span class="oc-lbl">Order ID</span><span class="oc-val" style="color:var(--a1);">#{{ order_id }}</span></div>
+      <div class="oc-row"><span class="oc-lbl">Amount Paid</span><span class="oc-val" style="color:var(--a3);">₹{{ "%.2f"|format(total) }}</span></div>
+      <div class="oc-row"><span class="oc-lbl">Payment</span><span class="oc-val">{% if payment=='card' %}💳 Card{% elif payment=='upi' %}📱 UPI{% elif payment=='netbanking' %}🏦 Net Banking{% else %}💵 Cash on Delivery{% endif %}</span></div>
+      <div class="oc-row"><span class="oc-lbl">Estimated Delivery</span><span class="oc-val">3–5 Business Days</span></div>
+      <div class="oc-row"><span class="oc-lbl">Status</span><span class="tag tag-green">✅ Confirmed</span></div>
+    </div>
+    <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;">
+      <a href="{{ url_for('index') }}"  class="btn btn-primary">🛍️ Continue Shopping</a>
+      <a href="{{ url_for('profile') }}" class="btn btn-ghost">📋 View Orders</a>
+    </div>
+  </div>
+</div>
+<script>
+const cv=document.getElementById('cc');const cx=cv.getContext('2d');
+cv.width=innerWidth;cv.height=innerHeight;
+const ps=Array.from({length:140},()=>({
+  x:Math.random()*cv.width,y:Math.random()*-cv.height,
+  w:Math.random()*10+4,h:Math.random()*6+3,
+  c:['#818cf8','#f472b6','#34d399','#fbbf24','#60a5fa'][Math.floor(Math.random()*5)],
+  s:Math.random()*3+1,a:Math.random()*360,sp:(Math.random()-.5)*4
+}));
+let f=0;
+function draw(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  ps.forEach(p=>{
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.a*Math.PI/180);
+    cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore();
+    p.y+=p.s;p.a+=p.sp;
+    if(p.y>cv.height){p.y=-20;p.x=Math.random()*cv.width;}
+  });
+  if(++f<220)requestAnimationFrame(draw);else cx.clearRect(0,0,cv.width,cv.height);
+}
+draw();
+</script>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Checkout — ShopEasy{% endblock %}
+{% block extra_css %}
+.co-wrap{display:grid;grid-template-columns:1fr 380px;gap:1.5rem;align-items:start;}
+.pay-tabs{display:flex;gap:.4rem;margin-bottom:1.25rem;}
+.pay-tab{flex:1;padding:.6rem;border-radius:var(--r);border:1px solid var(--border);background:var(--s1);color:var(--text3);cursor:pointer;text-align:center;font-size:.8rem;font-weight:700;transition:all .2s;font-family:'Cabinet Grotesk',sans-serif;}
+.pay-tab.on{border-color:var(--a1);background:rgba(129,140,248,.12);color:var(--text);}
+.pay-sec{display:none;}.pay-sec.on{display:block;animation:fadeIn .25s ease;}
+.card-preview{
+  background:linear-gradient(135deg,#1c1c3e,#2d1b69,#1c2e3e);
+  border-radius:var(--r2);padding:1.5rem;margin-bottom:1.25rem;
+  border:1px solid rgba(129,140,248,.25);position:relative;overflow:hidden;
+}
+.cp-chip{font-size:1.8rem;margin-bottom:.75rem;}
+.cp-num{font-family:'Clash Display',sans-serif;font-size:1rem;font-weight:700;letter-spacing:.15em;margin-bottom:.75rem;color:rgba(255,255,255,.9);}
+.cp-bot{display:flex;justify-content:space-between;}
+.cp-fl{font-size:.62rem;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.5px;}
+.cp-fv{font-size:.82rem;font-weight:600;color:rgba(255,255,255,.88);}
+.upi-btns{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem;}
+.upi-btn{padding:.35rem .85rem;border-radius:30px;border:1px solid var(--border);background:var(--s1);font-size:.8rem;font-weight:600;cursor:pointer;transition:all .18s;color:var(--text2);}
+.upi-btn:hover{border-color:var(--a1);color:var(--text);}
+.cod-box{background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.2);border-radius:var(--r2);padding:1.5rem;text-align:center;}
+.si-row{display:flex;align-items:center;gap:.65rem;padding:.7rem 1.1rem;border-bottom:1px solid var(--border);}
+.si-row:last-child{border-bottom:none;}
+.pay-btn{width:100%;padding:.9rem;border:none;border-radius:var(--r);cursor:pointer;background:linear-gradient(135deg,var(--a1),var(--a2));font-family:'Clash Display',sans-serif;font-size:.95rem;font-weight:700;color:#fff;transition:all .2s;margin-top:1rem;}
+.pay-btn:hover{opacity:.88;transform:translateY(-1px);box-shadow:0 8px 28px rgba(129,140,248,.3);}
+@media(max-width:800px){.co-wrap{grid-template-columns:1fr;}}
+{% endblock %}
+{% block content %}
+<div class="container anim">
+  <div style="font-family:'Clash Display',sans-serif;font-size:1.8rem;font-weight:700;margin-bottom:.25rem;">💳 Checkout</div>
+  <div style="color:var(--text2);font-size:.88rem;margin-bottom:1.75rem;">Complete your purchase securely</div>
+
+  <form method="POST" action="{{ url_for('place_order') }}" id="cf">
+    <input type="hidden" name="payment_method" id="pm" value="card">
+    <div class="co-wrap">
+      <div>
+        <div class="card" style="padding:1.5rem;">
+          <div style="font-family:'Clash Display',sans-serif;font-weight:700;font-size:1rem;margin-bottom:1.1rem;">💳 Payment Method</div>
+          <div class="pay-tabs">
+            <button type="button" class="pay-tab on" onclick="swTab('card',this)">💳 Card</button>
+            <button type="button" class="pay-tab" onclick="swTab('upi',this)">📱 UPI</button>
+            <button type="button" class="pay-tab" onclick="swTab('netbanking',this)">🏦 Bank</button>
+            <button type="button" class="pay-tab" onclick="swTab('cod',this)">💵 COD</button>
+          </div>
+          <!-- CARD -->
+          <div id="ps-card" class="pay-sec on">
+            <div class="card-preview">
+              <div class="cp-chip">💳</div>
+              <div class="cp-num" id="pn">•••• •••• •••• ••••</div>
+              <div class="cp-bot">
+                <div><div class="cp-fl">Card Holder</div><div class="cp-fv" id="ph">YOUR NAME</div></div>
+                <div><div class="cp-fl">Expires</div><div class="cp-fv" id="pe">MM/YY</div></div>
+              </div>
+            </div>
+            <div class="fg"><label class="fl">Card Holder Name</label><input type="text" name="card_name" class="fi" placeholder="John Doe" oninput="document.getElementById('ph').textContent=this.value.toUpperCase()||'YOUR NAME'"></div>
+            <div class="fg"><label class="fl">Card Number</label><input type="text" name="card_number" class="fi" placeholder="1234 5678 9012 3456" maxlength="19" oninput="fmtCard(this)"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem;">
+              <div class="fg"><label class="fl">Expiry</label><input type="text" name="card_expiry" class="fi" placeholder="MM/YY" maxlength="5" oninput="fmtExp(this)"></div>
+              <div class="fg"><label class="fl">CVV</label><input type="password" name="card_cvv" class="fi" placeholder="•••" maxlength="3"></div>
+            </div>
+          </div>
+          <!-- UPI -->
+          <div id="ps-upi" class="pay-sec">
+            <div class="upi-btns">
+              <div class="upi-btn" onclick="document.getElementById('upi').placeholder='yourname@okicici'">🟢 GPay</div>
+              <div class="upi-btn" onclick="document.getElementById('upi').placeholder='yourname@ybl'">🟣 PhonePe</div>
+              <div class="upi-btn" onclick="document.getElementById('upi').placeholder='yourname@paytm'">🔵 Paytm</div>
+              <div class="upi-btn" onclick="document.getElementById('upi').placeholder='yourname@upi'">🟠 BHIM</div>
+            </div>
+            <div class="fg"><label class="fl">UPI ID</label><input type="text" name="upi_id" id="upi" class="fi" placeholder="yourname@upi"></div>
+          </div>
+          <!-- NET BANKING -->
+          <div id="ps-netbanking" class="pay-sec">
+            <div class="fg">
+              <label class="fl">Select Bank</label>
+              <select name="bank" class="fsel">
+                <option>State Bank of India</option><option>HDFC Bank</option><option>ICICI Bank</option>
+                <option>Axis Bank</option><option>Kotak Mahindra Bank</option><option>Punjab National Bank</option>
+                <option>Bank of Baroda</option><option>Other</option>
+              </select>
+            </div>
+            <p style="color:var(--text3);font-size:.82rem;">You'll be redirected to your bank portal.</p>
+          </div>
+          <!-- COD -->
+          <div id="ps-cod" class="pay-sec">
+            <div class="cod-box">
+              <div style="font-size:2.5rem;margin-bottom:.6rem;">💵</div>
+              <div style="font-family:'Clash Display',sans-serif;font-weight:700;margin-bottom:.3rem;">Cash on Delivery</div>
+              <div style="color:var(--text2);font-size:.85rem;">Pay when your order arrives.</div>
+            </div>
+          </div>
+          <button type="submit" class="pay-btn" id="pb">🔒 Pay ₹{{ "%.2f"|format(cart_total) }}</button>
+          <div style="text-align:center;color:var(--text3);font-size:.75rem;margin-top:.6rem;">🔒 256-bit SSL secured</div>
+        </div>
+      </div>
+
+      <!-- SUMMARY -->
+      <div style="position:sticky;top:70px;">
+        <div class="card">
+          <div class="card-hd">🧾 Order Summary</div>
+          {% for item in cart %}
+          <div class="si-row">
+            <span style="font-size:1.3rem;">{{ item[3] or '📦' }}</span>
+            <div style="flex:1;">
+              <div style="font-weight:600;font-size:.85rem;">{{ item[0] }}</div>
+              <div style="color:var(--text3);font-size:.75rem;">Qty: {{ item[1] }}</div>
+            </div>
+            <div style="font-family:'Clash Display',sans-serif;font-weight:700;color:var(--a1);">₹{{ "%.0f"|format(item[2]*item[1]) }}</div>
+          </div>
+          {% endfor %}
+          <div style="padding:1rem 1.1rem;border-top:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;font-size:.85rem;color:var(--text2);margin-bottom:.4rem;"><span>Subtotal</span><span>₹{{ "%.2f"|format(cart_total) }}</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:.4rem;"><span style="color:var(--text2);">Shipping</span><span style="color:var(--a3);font-weight:700;">FREE</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-top:.75rem;border-top:1px solid var(--border);margin-top:.4rem;">
+              <span style="font-family:'Clash Display',sans-serif;font-weight:700;">Total</span>
+              <span style="font-family:'Clash Display',sans-serif;font-size:1.4rem;font-weight:800;background:linear-gradient(135deg,var(--a3),var(--a1));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">₹{{ "%.2f"|format(cart_total) }}</span>
+            </div>
+          </div>
+        </div>
+        <a href="{{ url_for('index') }}" style="display:block;text-align:center;margin-top:1rem;color:var(--text3);font-size:.82rem;text-decoration:none;">← Back to Shop</a>
+      </div>
+    </div>
+  </form>
+</div>
+<script>
+function swTab(t,btn){
+  document.querySelectorAll('.pay-sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.pay-tab').forEach(b=>b.classList.remove('on'));
+  document.getElementById('ps-'+t).classList.add('on');btn.classList.add('on');
+  document.getElementById('pm').value=t;
+  document.getElementById('pb').textContent=t==='cod'?'✅ Place Order (COD)':'🔒 Pay ₹{{ "%.2f"|format(cart_total) }}';
+}
+function fmtCard(i){let v=i.value.replace(/\D/g,'').substring(0,16);i.value=v.replace(/(.{4})/g,'$1 ').trim();document.getElementById('pn').textContent=i.value||'•••• •••• •••• ••••';}
+function fmtExp(i){let v=i.value.replace(/\D/g,'').substring(0,4);if(v.length>=2)v=v.substring(0,2)+'/'+v.substring(2);i.value=v;document.getElementById('pe').textContent=v||'MM/YY';}
+</script>
+{% endblock %}

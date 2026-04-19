@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}ShopEasy{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #050508;
+  --s1:       #0c0c14;
+  --s2:       #131320;
+  --s3:       #1a1a2e;
+  --border:   #22223a;
+  --border2:  #2d2d50;
+  --a1:       #818cf8;  /* indigo */
+  --a2:       #f472b6;  /* pink */
+  --a3:       #34d399;  /* emerald */
+  --a4:       #fbbf24;  /* amber */
+  --a5:       #60a5fa;  /* blue */
+  --text:     #f1f1fa;
+  --text2:    #a5a5c8;
+  --text3:    #6666aa;
+  --r:        12px;
+  --r2:       20px;
+  --r3:       28px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Cabinet Grotesk',sans-serif;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%,rgba(129,140,248,.08),transparent),
+    radial-gradient(ellipse 60% 40% at 90% 90%,rgba(244,114,182,.05),transparent);
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--s1);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+
+/* ── NAV ── */
+nav{
+  position:sticky;top:0;z-index:500;
+  height:60px;
+  background:rgba(5,5,8,.88);
+  backdrop-filter:blur(24px) saturate(180%);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 1.5rem;gap:.75rem;
+}
+.logo{
+  font-family:'Clash Display',sans-serif;
+  font-size:1.25rem;font-weight:700;
+  background:linear-gradient(135deg,var(--a1),var(--a2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  text-decoration:none;margin-right:auto;letter-spacing:-.5px;
+}
+.nav-search{
+  display:flex;align-items:center;
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;
+  transition:border-color .2s;flex:1;max-width:320px;
+}
+.nav-search:focus-within{border-color:var(--a1);}
+.nav-search input{
+  background:none;border:none;color:var(--text);
+  padding:.45rem .75rem;font-size:.85rem;
+  font-family:'Cabinet Grotesk',sans-serif;width:100%;
+}
+.nav-search input::placeholder{color:var(--text3);}
+.nav-search input:focus{outline:none;}
+.nav-search button{
+  background:none;border:none;color:var(--text3);
+  padding:.45rem .7rem;cursor:pointer;font-size:.9rem;
+  transition:color .2s;
+}
+.nav-search button:hover{color:var(--a1);}
+.nav-a{
+  font-size:.82rem;font-weight:500;color:var(--text2);
+  text-decoration:none;padding:.38rem .75rem;
+  border-radius:var(--r);transition:all .18s;
+  white-space:nowrap;
+}
+.nav-a:hover{background:var(--s2);color:var(--text);}
+.nav-a.active{background:var(--s3);color:var(--text);}
+.nav-pill{
+  display:inline-flex;align-items:center;gap:.35rem;
+  font-size:.82rem;font-weight:600;
+  padding:.4rem .9rem;border-radius:30px;
+  text-decoration:none;transition:all .2s;
+  border:none;cursor:pointer;font-family:'Cabinet Grotesk',sans-serif;
+  white-space:nowrap;
+}
+.pill-primary{background:var(--a1);color:#fff;}
+.pill-primary:hover{background:#6d7aef;box-shadow:0 4px 20px rgba(129,140,248,.35);}
+.pill-ghost{background:var(--s2);color:var(--text);border:1px solid var(--border);}
+.pill-ghost:hover{border-color:var(--a1);color:var(--a1);}
+.pill-danger{background:rgba(244,114,182,.12);color:var(--a2);}
+.pill-danger:hover{background:rgba(244,114,182,.22);}
+.pill-warn{background:rgba(251,191,36,.12);color:var(--a4);}
+.pill-warn:hover{background:rgba(251,191,36,.22);}
+.cart-badge{
+  background:var(--a2);color:#fff;
+  border-radius:50%;width:16px;height:16px;
+  font-size:.62rem;display:inline-flex;
+  align-items:center;justify-content:center;font-weight:700;
+}
+.avatar-chip{
+  display:flex;align-items:center;gap:.5rem;
+  font-size:.82rem;color:var(--text2);
+}
+.avatar{
+  width:26px;height:26px;border-radius:50%;
+  background:linear-gradient(135deg,var(--a1),var(--a2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:.7rem;font-weight:800;color:#fff;
+}
+
+/* ── FLASHES ── */
+.flash-wrap{max-width:1200px;margin:1rem auto 0;padding:0 1.5rem;}
+.flash{
+  display:flex;align-items:center;gap:.6rem;
+  padding:.7rem 1.1rem;border-radius:var(--r);
+  margin-bottom:.5rem;font-size:.85rem;font-weight:500;
+  animation:slideDown .3s ease;
+}
+.flash.success{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.25);color:var(--a3);}
+.flash.error  {background:rgba(244,114,182,.1);border:1px solid rgba(244,114,182,.25);color:var(--a2);}
+
+/* ── LAYOUT ── */
+.container{max-width:1200px;margin:0 auto;padding:2rem 1.5rem;}
+
+/* ── CARDS ── */
+.card{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:var(--r2);overflow:hidden;
+}
+.card-hd{
+  padding:1rem 1.25rem;border-bottom:1px solid var(--border);
+  font-family:'Clash Display',sans-serif;font-weight:600;font-size:.95rem;
+  display:flex;align-items:center;gap:.5rem;
+}
+
+/* ── FORMS ── */
+.fg{margin-bottom:.9rem;}
+.fl{
+  display:block;font-size:.72rem;font-weight:700;
+  color:var(--text3);margin-bottom:.35rem;
+  text-transform:uppercase;letter-spacing:.7px;
+}
+.fi,.fsel{
+  width:100%;padding:.68rem .9rem;
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:var(--r);color:var(--text);font-size:.875rem;
+  font-family:'Cabinet Grotesk',sans-serif;transition:all .2s;
+}
+.fi:focus,.fsel:focus{outline:none;border-color:var(--a1);box-shadow:0 0 0 3px rgba(129,140,248,.1);}
+.fsel option{background:var(--s1);}
+textarea.fi{resize:vertical;min-height:80px;}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;gap:.4rem;
+  padding:.65rem 1.25rem;border-radius:var(--r);
+  font-weight:700;font-size:.85rem;border:none;cursor:pointer;
+  text-decoration:none;transition:all .2s;
+  font-family:'Cabinet Grotesk',sans-serif;
+}
+.btn-primary{background:var(--a1);color:#fff;}
+.btn-primary:hover{background:#6d7aef;transform:translateY(-1px);box-shadow:0 6px 20px rgba(129,140,248,.3);}
+.btn-success{background:var(--a3);color:#000;}
+.btn-success:hover{opacity:.88;}
+.btn-danger{background:rgba(244,114,182,.12);color:var(--a2);}
+.btn-danger:hover{background:rgba(244,114,182,.25);}
+.btn-ghost{background:var(--s3);color:var(--text);border:1px solid var(--border);}
+.btn-ghost:hover{border-color:var(--a1);}
+.btn-sm{padding:.3rem .75rem;font-size:.78rem;border-radius:8px;}
+.btn-full{width:100%;justify-content:center;}
+
+/* ── TABLES ── */
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{
+  padding:.65rem 1.1rem;text-align:left;
+  font-size:.7rem;font-weight:700;color:var(--text3);
+  text-transform:uppercase;letter-spacing:.6px;
+  border-bottom:1px solid var(--border);
+}
+.tbl td{
+  padding:.75rem 1.1rem;font-size:.85rem;
+  border-bottom:1px solid rgba(34,34,58,.5);
+}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:rgba(129,140,248,.03);}
+
+/* ── TAGS ── */
+.tag{
+  display:inline-flex;align-items:center;gap:3px;
+  padding:.18rem .6rem;border-radius:20px;
+  font-size:.7rem;font-weight:700;
+}
+.tag-green {background:rgba(52,211,153,.12);color:var(--a3);}
+.tag-yellow{background:rgba(251,191,36,.12); color:var(--a4);}
+.tag-red   {background:rgba(244,114,182,.12);color:var(--a2);}
+.tag-blue  {background:rgba(96,165,250,.12); color:var(--a5);}
+.tag-purple{background:rgba(129,140,248,.12);color:var(--a1);}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:3rem 1rem;color:var(--text3);}
+.empty-icon{font-size:2.8rem;margin-bottom:.75rem;}
+
+/* ── STARS ── */
+.stars{color:var(--a4);font-size:.85rem;letter-spacing:1px;}
+
+/* ── ANIMATIONS ── */
+@keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes fadeUp   {from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:none}}
+@keyframes fadeIn   {from{opacity:0}                            to{opacity:1}}
+.anim{animation:fadeUp .45s ease both;}
+.anim2{animation:fadeUp .45s .1s ease both;}
+.anim3{animation:fadeUp .45s .2s ease both;}
+
+{% block extra_css %}{% endblock %}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="{{ url_for('index') }}" class="logo">⚡ ShopEasy</a>
+
+  {% if session.get('user_id') %}
+  <form action="{{ url_for('index') }}" method="GET" class="nav-search">
+    <input type="text" name="q" placeholder="Search products…" value="{{ request.args.get('q','') }}">
+    <button type="submit">🔍</button>
+  </form>
+  {% endif %}
+
+  {% if session.get('user_id') %}
+    <a href="{{ url_for('index') }}"    class="nav-a {% if request.endpoint=='index' %}active{% endif %}">🏪 Shop</a>
+    <a href="{{ url_for('wishlist') }}" class="nav-a {% if request.endpoint=='wishlist' %}active{% endif %}">❤️ Wishlist</a>
+    <a href="{{ url_for('profile') }}"  class="nav-a {% if request.endpoint=='profile' %}active{% endif %}">👤 Profile</a>
+    {% if session.get('is_admin') %}
+      <a href="{{ url_for('admin_panel') }}" class="nav-a">⚙️ Admin</a>
+      <form method="POST" action="{{ url_for('admin_logout') }}" style="display:inline">
+        <button type="submit" class="nav-pill pill-warn">Exit Admin</button>
+      </form>
+    {% else %}
+      <a href="{{ url_for('admin_login') }}" class="nav-a">🔐</a>
+    {% endif %}
+    <a href="{{ url_for('checkout') }}" class="nav-pill pill-ghost">
+      🛒{% if cart_count is defined and cart_count > 0 %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}
+    </a>
+    <div class="avatar-chip">
+      <div class="avatar">{{ session['user_name'][0].upper() }}</div>
+      <span>{{ session['user_name'].split()[0] }}</span>
+    </div>
+    <a href="{{ url_for('logout') }}" class="nav-pill pill-danger">Out</a>
+  {% else %}
+    <a href="{{ url_for('login') }}"    class="nav-a">Login</a>
+    <a href="{{ url_for('register') }}" class="nav-pill pill-primary">Sign Up</a>
+  {% endif %}
+</nav>
+
+{% with msgs = get_flashed_messages(with_categories=true) %}
+{% if msgs %}
+<div class="flash-wrap">
+  {% for cat, msg in msgs %}
+  <div class="flash {{ cat }}">{{ '✅' if cat=='success' else '⚠️' }} {{ msg }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+
+</body>
+</html>

@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% block title %}Admin — ShopEasy{% endblock %}
+{% block extra_css %}
+.admin-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.75rem;}
+.as{background:var(--s2);border:1px solid var(--border);border-radius:var(--r2);padding:1.1rem 1.25rem;display:flex;align-items:center;gap:.9rem;transition:all .2s;}
+.as:hover{border-color:var(--border2);transform:translateY(-2px);}
+.as-icon{width:44px;height:44px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+.si-a{background:rgba(129,140,248,.15);}.si-b{background:rgba(244,114,182,.15);}.si-c{background:rgba(52,211,153,.15);}.si-d{background:rgba(251,191,36,.15);}
+.as-num{font-family:'Clash Display',sans-serif;font-size:1.5rem;font-weight:700;}
+.as-lbl{color:var(--text3);font-size:.75rem;}
+.tabs{display:flex;gap:.3rem;padding:.4rem;background:var(--s1);border-radius:var(--r2);margin-bottom:1.5rem;width:fit-content;}
+.tab{padding:.45rem 1rem;border-radius:var(--r);border:none;cursor:pointer;font-size:.82rem;font-weight:700;background:none;color:var(--text3);transition:all .2s;font-family:'Cabinet Grotesk',sans-serif;}
+.tab.on{background:var(--s2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.3);}
+.tab:hover:not(.on){color:var(--text);}
+.tc{display:none;}.tc.on{display:block;animation:fadeUp .3s ease;}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+.full{grid-column:1/-1;}
+@media(max-width:900px){.admin-grid{grid-template-columns:1fr;}.admin-stats{grid-template-columns:repeat(2,1fr);}}
+{% endblock %}
+{% block content %}
+<div class="container anim">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+    <div>
+      <div style="font-family:'Clash Display',sans-serif;font-size:1.8rem;font-weight:700;">⚙️ Admin Panel</div>
+      <div style="color:var(--text2);font-size:.88rem;">Manage your entire store</div>
+    </div>
+    <form method="POST" action="{{ url_for('admin_logout') }}">
+      <button type="submit" class="btn btn-danger">← Exit Admin</button>
+    </form>
+  </div>
+
+  <div class="admin-stats">
+    <div class="as"><div class="as-icon si-a">📦</div><div><div class="as-num">{{ products|length }}</div><div class="as-lbl">Products</div></div></div>
+    <div class="as"><div class="as-icon si-b">👥</div><div><div class="as-num">{{ total_users }}</div><div class="as-lbl">Users</div></div></div>
+    <div class="as"><div class="as-icon si-c">✅</div><div><div class="as-num">{{ total_orders }}</div><div class="as-lbl">Orders</div></div></div>
+    <div class="as"><div class="as-icon si-d">💰</div><div><div class="as-num">₹{{ "%.0f"|format(total_revenue) }}</div><div class="as-lbl">Revenue</div></div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" onclick="showTab('products',this)">📦 Products</button>
+    <button class="tab" onclick="showTab('orders',this)">📋 Orders</button>
+    <button class="tab" onclick="showTab('users',this)">👥 Users</button>
+    <button class="tab" onclick="showTab('carts',this)">🛒 Carts</button>
+  </div>
+
+  <!-- PRODUCTS TAB -->
+  <div id="t-products" class="tc on">
+    <div class="admin-grid">
+      <div class="card">
+        <div class="card-hd">➕ Add Product</div>
+        <div style="padding:1.25rem;">
+          <form method="POST" action="{{ url_for('admin_add_product') }}">
+            <div class="fg"><label class="fl">Name</label><input type="text" name="name" class="fi" placeholder="Product name" required></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem;">
+              <div class="fg"><label class="fl">Price ₹</label><input type="number" name="price" step="0.01" class="fi" placeholder="999.00" required></div>
+              <div class="fg"><label class="fl">Stock</label><input type="number" name="stock" class="fi" placeholder="50" required></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem;">
+              <div class="fg"><label class="fl">Emoji</label><input type="text" name="emoji" class="fi" placeholder="📦" maxlength="4"></div>
+              <div class="fg">
+                <label class="fl">Category</label>
+                <select name="category" class="fsel">
+                  <option>Electronics</option><option>Audio</option><option>Wearables</option>
+                  <option>Accessories</option><option>Gaming</option><option>Books</option><option>Fashion</option>
+                </select>
+              </div>
+            </div>
+            <div class="fg"><label class="fl">Description</label><textarea name="description" class="fi" placeholder="Product description…"></textarea></div>
+            <button type="submit" class="btn btn-primary btn-full">➕ Add Product</button>
+          </form>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd">📊 Update Stock</div>
+        <div style="padding:1.25rem;">
+          <form method="POST" action="{{ url_for('admin_update_stock') }}">
+            <div class="fg">
+              <label class="fl">Select Product</label>
+              <select name="product_id" class="fsel" required>
+                <option value="">Choose…</option>
+                {% for p in products %}<option value="{{ p[0] }}">{{ p[4] }} {{ p[1] }} ({{ p[3] }} in stock)</option>{% endfor %}
+              </select>
+            </div>
+            <div class="fg"><label class="fl">New Stock</label><input type="number" name="stock" class="fi" placeholder="0" min="0" required></div>
+            <button type="submit" class="btn btn-success btn-full">📊 Update Stock</button>
+          </form>
+        </div>
+      </div>
+      <div class="card full">
+        <div class="card-hd">📋 All Products</div>
+        <table class="tbl">
+          <tr><th>ID</th><th></th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Rating</th><th>Action</th></tr>
+          {% for p in products %}
+          <tr>
+            <td>{{ p[0] }}</td>
+            <td style="font-size:1.3rem;">{{ p[4] or '📦' }}</td>
+            <td><strong>{{ p[1] }}</strong></td>
+            <td><span class="tag tag-purple">{{ p[5] or '—' }}</span></td>
+            <td>₹{{ "%.2f"|format(p[2]) }}</td>
+            <td>{% if p[3]==0 %}<span class="tag tag-red">0</span>{% elif p[3]<=5 %}<span class="tag tag-yellow">{{ p[3] }}</span>{% else %}<span class="tag tag-green">{{ p[3] }}</span>{% endif %}</td>
+            <td><span style="color:var(--a4);">★</span> {{ p[6] }}</td>
+            <td>
+              <form method="POST" action="{{ url_for('admin_delete_product') }}" style="display:inline">
+                <input type="hidden" name="product_id" value="{{ p[0] }}">
+                <button class="btn btn-danger btn-sm" onclick="return confirm('Delete {{ p[1] }}?')">🗑️</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDERS TAB -->
+  <div id="t-orders" class="tc">
+    <div class="card">
+      <div class="card-hd">📋 Recent Orders</div>
+      {% if recent_orders %}
+      <table class="tbl">
+        <tr><th>Order ID</th><th>Customer</th><th>Date</th><th>Amount</th><th>Payment</th><th>Status</th><th>Update</th></tr>
+        {% for o in recent_orders %}
+        <tr>
+          <td><strong style="color:var(--a1)">#{{ o[0] }}</strong></td>
+          <td>{{ o[1] }}</td>
+          <td>{{ o[2] }}</td>
+          <td>₹{{ "%.2f"|format(o[3]) }}</td>
+          <td><span class="tag tag-blue">{{ o[5] or 'card' }}</span></td>
+          <td>
+            {% if o[4]=='confirmed'%}<span class="tag tag-green">✅ Confirmed</span>
+            {% elif o[4]=='shipped' %}<span class="tag tag-blue">🚚 Shipped</span>
+            {% elif o[4]=='delivered'%}<span class="tag tag-purple">🎉 Delivered</span>
+            {% else %}<span class="tag tag-yellow">{{ o[4]|title }}</span>{% endif %}
+          </td>
+          <td>
+            <form method="POST" action="{{ url_for('admin_update_order_status') }}" style="display:flex;gap:.3rem;">
+              <input type="hidden" name="order_id" value="{{ o[0] }}">
+              <select name="status" class="fsel" style="padding:.25rem .5rem;font-size:.75rem;width:auto;">
+                <option value="confirmed">Confirmed</option>
+                <option value="shipped">Shipped</option>
+                <option value="delivered">Delivered</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+              <button class="btn btn-primary btn-sm">✓</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+      {% else %}
+      <div class="empty"><div class="empty-icon">📭</div>No orders yet.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- USERS TAB -->
+  <div id="t-users" class="tc">
+    <div class="card">
+      <div class="card-hd">👥 Registered Users</div>
+      {% if all_users %}
+      <table class="tbl">
+        <tr><th>ID</th><th>Name</th><th>Email</th><th>Joined</th><th>Action</th></tr>
+        {% for u in all_users %}
+        <tr>
+          <td>{{ u[0] }}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:.6rem;">
+              <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2));display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;flex-shrink:0;">{{ u[1][0].upper() }}</div>
+              <strong>{{ u[1] }}</strong>
+            </div>
+          </td>
+          <td style="color:var(--text2);">{{ u[2] }}</td>
+          <td>{{ u[3].strftime('%d %b %Y') if u[3] else '—' }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('admin_delete_user') }}" style="display:inline">
+              <input type="hidden" name="user_id" value="{{ u[0] }}">
+              <button class="btn btn-danger btn-sm" onclick="return confirm('Delete {{ u[1] }}?')">🗑️</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+      {% else %}
+      <div class="empty"><div class="empty-icon">👥</div>No users yet.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- CARTS TAB -->
+  <div id="t-carts" class="tc">
+    <div class="card">
+      <div class="card-hd">🛒 Active Carts</div>
+      {% if all_cart %}
+      <table class="tbl">
+        <tr><th>Cart ID</th><th>User</th><th>Product</th><th>Qty</th><th>Action</th></tr>
+        {% for c in all_cart %}
+        <tr>
+          <td>#{{ c[0] }}</td>
+          <td>{{ c[2] }}</td>
+          <td>{{ c[4] or '📦' }} {{ c[3] }}</td>
+          <td>{{ c[5] }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('admin_remove_cart_item') }}" style="display:inline">
+              <input type="hidden" name="cart_id" value="{{ c[0] }}">
+              <button class="btn btn-danger btn-sm">✕</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+      {% else %}
+      <div class="empty"><div class="empty-icon">🛒</div>All carts empty.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+function showTab(name, btn) {
+  document.querySelectorAll('.tc').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('t-'+name).classList.add('on');
+  btn.classList.add('on');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Admin Login — ShopEasy{% endblock %}
+{% block extra_css %}
+.auth-wrap{min-height:calc(100vh - 60px);display:flex;align-items:center;justify-content:center;padding:2rem;}
+.auth-box{width:100%;max-width:400px;background:var(--s2);border:1px solid var(--border);border-radius:var(--r3);overflow:hidden;animation:fadeUp .5s ease both;}
+.auth-top{padding:2rem 2rem 1.5rem;background:linear-gradient(135deg,rgba(251,191,36,.1),rgba(129,140,248,.08));border-bottom:1px solid var(--border);text-align:center;}
+.auth-emoji{font-size:2.8rem;margin-bottom:.6rem;display:block;}
+.auth-title{font-family:'Clash Display',sans-serif;font-size:1.6rem;font-weight:700;margin-bottom:.25rem;}
+.auth-sub{color:var(--text2);font-size:.875rem;}
+.auth-body{padding:1.75rem 2rem;}
+.auth-foot{padding:1.1rem 2rem;border-top:1px solid var(--border);text-align:center;font-size:.85rem;color:var(--text3);}
+.auth-foot a{color:var(--a1);text-decoration:none;font-weight:700;}
+{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-box">
+    <div class="auth-top">
+      <span class="auth-emoji">🔐</span>
+      <div class="auth-title">Admin Access</div>
+      <div class="auth-sub">Enter the admin password to continue</div>
+    </div>
+    <div class="auth-body">
+      <form method="POST" action="{{ url_for('admin_login') }}" autocomplete="off">
+        <div class="fg">
+          <label class="fl">Admin Password</label>
+          <input type="password" name="password" class="fi" placeholder="••••••••" required autofocus>
+        </div>
+        <button type="submit" class="btn btn-full" style="background:linear-gradient(135deg,var(--a4),#f59e0b);color:#000;font-weight:800;padding:.85rem;font-size:.95rem;font-family:'Clash Display',sans-serif;">
+          🔓 Enter Admin Panel
+        </button>
+      </form>
+    </div>
+    <div class="auth-foot"><a href="{{ url_for('index') }}">← Back to Shop</a></div>
+  </div>
+</div>
+{% endblock %}
