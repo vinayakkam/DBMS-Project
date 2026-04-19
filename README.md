@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # ⚡ ShopEasy — Online Shopping System
 
 > A full-stack online shopping system built with **Python Flask** and **MySQL** as a DBMS college project. Features user authentication, product browsing, cart management, order placement, wishlist, and an admin panel.
@@ -234,3 +235,6 @@ DBMS-Project/
 ## 📄 License
 
 This project is licensed under the [MIT License](LICENSE).
+=======
+# DBMS-Project
+>>>>>>> 9e3ecfff747e6aed86a97aa4d207caede7ff5972
