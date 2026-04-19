@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Wishlist — ShopEasy{% endblock %}
+{% block extra_css %}
+.wish-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;}
+.wc{background:var(--s2);border:1px solid var(--border);border-radius:var(--r2);padding:1.25rem;transition:all .22s;}
+.wc:hover{border-color:var(--a2);transform:translateY(-3px);}
+.wc-emoji{font-size:2.5rem;display:block;margin-bottom:.75rem;}
+.wc-cat{font-size:.68rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.25rem;}
+.wc-name{font-weight:700;font-size:.9rem;margin-bottom:.3rem;}
+.wc-stars{font-size:.72rem;color:var(--a4);margin-bottom:.4rem;}
+.wc-price{font-family:'Clash Display',sans-serif;font-size:1.1rem;font-weight:700;color:var(--a1);margin-bottom:.75rem;}
+.wc-actions{display:flex;gap:.5rem;}
+{% endblock %}
+{% block content %}
+<div class="container anim">
+  <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.75rem;">
+    <div>
+      <div style="font-family:'Clash Display',sans-serif;font-size:1.8rem;font-weight:700;">❤️ Wishlist</div>
+      <div style="color:var(--text2);font-size:.9rem;">{{ items|length }} saved item{{ 's' if items|length != 1 }}</div>
+    </div>
+  </div>
+  {% if items %}
+  <div class="wish-grid">
+    {% for p in items %}
+    <div class="wc anim" style="animation-delay:{{ loop.index0 * 0.05 }}s">
+      <span class="wc-emoji">{{ p[4] or '📦' }}</span>
+      <div class="wc-cat">{{ p[5] or 'General' }}</div>
+      <div class="wc-name">{{ p[1] }}</div>
+      <div class="wc-stars">{% for i in range(5) %}{{ '★' if i < p[6]|float|int else '☆' }}{% endfor %}</div>
+      <div class="wc-price">₹{{ "%.2f"|format(p[2]) }}</div>
+      {% if p[3] > 0 %}
+        <span class="tag tag-green" style="margin-bottom:.75rem;display:inline-block;">In Stock</span>
+      {% else %}
+        <span class="tag tag-red" style="margin-bottom:.75rem;display:inline-block;">Out of Stock</span>
+      {% endif %}
+      <div class="wc-actions">
+        {% if p[3] > 0 %}
+        <form method="POST" action="{{ url_for('add_cart') }}" style="flex:1">
+          <input type="hidden" name="product_id" value="{{ p[0] }}">
+          <input type="hidden" name="quantity" value="1">
+          <button type="submit" class="btn btn-primary btn-full btn-sm">🛒 Add to Cart</button>
+        </form>
+        {% endif %}
+        <button class="btn btn-danger btn-sm" onclick="toggleWish({{ p[0] }}, this.closest('.wc'))">✕</button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty"><div class="empty-icon">🤍</div>Your wishlist is empty<br><a href="{{ url_for('index') }}" style="color:var(--a1);font-size:.85rem;">Browse products →</a></div>
+  {% endif %}
+</div>
+<script>
+function toggleWish(pid, card) {
+  fetch('/wishlist/toggle',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'product_id='+pid})
+  .then(r=>r.json()).then(()=>{card.style.opacity='0';card.style.transform='scale(.9)';setTimeout(()=>card.remove(),300)});
+}
+</script>
+{% endblock %}

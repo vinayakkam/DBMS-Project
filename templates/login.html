@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Login — ShopEasy{% endblock %}
+{% block extra_css %}
+.auth-wrap{min-height:calc(100vh - 60px);display:flex;align-items:center;justify-content:center;padding:2rem;position:relative;}
+.auth-wrap::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 60% at 50% 50%,rgba(129,140,248,.06),transparent);
+  pointer-events:none;
+}
+.auth-box{
+  width:100%;max-width:420px;position:relative;z-index:1;
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:var(--r3);overflow:hidden;
+  animation:fadeUp .5s ease both;
+}
+.auth-top{
+  padding:2rem 2rem 1.5rem;
+  background:linear-gradient(135deg,rgba(129,140,248,.1),rgba(244,114,182,.07));
+  border-bottom:1px solid var(--border);text-align:center;
+}
+.auth-emoji{font-size:2.8rem;margin-bottom:.6rem;display:block;}
+.auth-title{font-family:'Clash Display',sans-serif;font-size:1.6rem;font-weight:700;margin-bottom:.25rem;}
+.auth-sub{color:var(--text2);font-size:.875rem;}
+.auth-body{padding:1.75rem 2rem;}
+.auth-foot{
+  padding:1.1rem 2rem;border-top:1px solid var(--border);
+  text-align:center;font-size:.85rem;color:var(--text3);
+}
+.auth-foot a{color:var(--a1);text-decoration:none;font-weight:700;}
+.auth-foot a:hover{text-decoration:underline;}
+{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-box">
+    <div class="auth-top">
+      <span class="auth-emoji">👋</span>
+      <div class="auth-title">Welcome back</div>
+      <div class="auth-sub">Sign in to continue shopping</div>
+    </div>
+    <div class="auth-body">
+      <form method="POST" action="{{ url_for('login') }}" autocomplete="off">
+        <div class="fg">
+          <label class="fl">Email Address</label>
+          <input type="email" name="email" class="fi" placeholder="you@example.com" required value="{{ request.form.get('email','') }}">
+        </div>
+        <div class="fg">
+          <label class="fl">Password</label>
+          <input type="password" name="password" class="fi" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" style="margin-top:.5rem;padding:.85rem;font-size:.95rem;">🚀 Sign In</button>
+      </form>
+    </div>
+    <div class="auth-foot">Don't have an account? <a href="{{ url_for('register') }}">Create one →</a></div>
+  </div>
+</div>
+{% endblock %}

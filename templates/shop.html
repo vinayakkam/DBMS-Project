@@ -1,0 +1,355 @@
+{% extends "base.html" %}
+{% block title %}Shop — ShopEasy{% endblock %}
+
+{% block extra_css %}
+/* HERO STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.75rem;}
+.stat{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:var(--r2);padding:1.1rem 1.25rem;
+  display:flex;align-items:center;gap:.9rem;
+  transition:border-color .2s,transform .2s;
+}
+.stat:hover{border-color:var(--a1);transform:translateY(-2px);}
+.stat-icon{
+  width:42px;height:42px;border-radius:var(--r);
+  display:flex;align-items:center;justify-content:center;font-size:1.2rem;
+  flex-shrink:0;
+}
+.si-purple{background:rgba(129,140,248,.15);}
+.si-pink  {background:rgba(244,114,182,.15);}
+.si-green {background:rgba(52,211,153,.15);}
+.si-amber {background:rgba(251,191,36,.15);}
+.stat-num{font-family:'Clash Display',sans-serif;font-size:1.5rem;font-weight:700;}
+.stat-lbl{color:var(--text3);font-size:.75rem;margin-top:.1rem;}
+
+/* FILTERS */
+.filter-bar{
+  display:flex;align-items:center;gap:.6rem;
+  margin-bottom:1.5rem;flex-wrap:wrap;
+}
+.filter-chip{
+  padding:.38rem .9rem;border-radius:30px;border:1px solid var(--border);
+  background:var(--s2);color:var(--text2);font-size:.8rem;font-weight:600;
+  cursor:pointer;text-decoration:none;transition:all .18s;
+  white-space:nowrap;
+}
+.filter-chip:hover,.filter-chip.on{
+  border-color:var(--a1);background:rgba(129,140,248,.12);color:var(--a1);
+}
+.sort-sel{
+  margin-left:auto;padding:.38rem .9rem;
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:30px;color:var(--text2);font-size:.8rem;
+  font-family:'Cabinet Grotesk',sans-serif;cursor:pointer;
+}
+.sort-sel:focus{outline:none;border-color:var(--a1);}
+.sort-sel option{background:var(--s1);}
+
+/* LAYOUT */
+.shop-layout{display:grid;grid-template-columns:1fr 340px;gap:1.5rem;align-items:start;}
+
+/* PRODUCT GRID */
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:1rem;}
+.pc{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:var(--r2);padding:1.1rem;
+  transition:all .25s;position:relative;overflow:hidden;
+  cursor:pointer;
+}
+.pc::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(129,140,248,.08),rgba(244,114,182,.05));
+  opacity:0;transition:opacity .25s;pointer-events:none;
+}
+.pc:hover{border-color:var(--a1);transform:translateY(-4px);box-shadow:0 12px 40px rgba(129,140,248,.15);}
+.pc:hover::after{opacity:1;}
+.pc-emoji{font-size:2.4rem;display:block;margin-bottom:.75rem;transition:transform .3s;}
+.pc:hover .pc-emoji{transform:scale(1.12);}
+.pc-cat{font-size:.68rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.3rem;}
+.pc-name{font-weight:700;font-size:.9rem;margin-bottom:.3rem;line-height:1.35;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.pc-stars{font-size:.72rem;color:var(--a4);margin-bottom:.3rem;}
+.pc-price{font-family:'Clash Display',sans-serif;font-size:1.1rem;font-weight:700;color:var(--a1);margin-bottom:.6rem;}
+.pc-footer{display:flex;gap:.4rem;align-items:center;margin-top:.6rem;position:relative;z-index:1;}
+.pc-qty{
+  width:46px;padding:.35rem .4rem;
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:8px;color:var(--text);font-size:.8rem;text-align:center;
+}
+.pc-add{
+  flex:1;padding:.35rem .5rem;background:var(--a1);color:#fff;
+  border:none;border-radius:8px;font-size:.78rem;font-weight:700;
+  cursor:pointer;transition:all .2s;font-family:'Cabinet Grotesk',sans-serif;
+}
+.pc-add:hover{background:#6d7aef;}
+.wish-btn{
+  width:30px;height:30px;display:flex;align-items:center;justify-content:center;
+  background:var(--s3);border:1px solid var(--border);border-radius:8px;
+  cursor:pointer;font-size:.9rem;transition:all .2s;flex-shrink:0;
+}
+.wish-btn:hover,.wish-btn.on{background:rgba(244,114,182,.15);border-color:var(--a2);}
+.pc-link{text-decoration:none;color:inherit;display:block;}
+
+/* CART SIDEBAR */
+.cart-sticky{position:sticky;top:70px;}
+.cart-item{
+  display:flex;align-items:center;gap:.65rem;
+  padding:.75rem 1.1rem;border-bottom:1px solid var(--border);
+  transition:background .2s;
+}
+.cart-item:last-child{border-bottom:none;}
+.cart-item:hover{background:rgba(129,140,248,.03);}
+.ci-emoji{font-size:1.3rem;flex-shrink:0;}
+.ci-info{flex:1;min-width:0;}
+.ci-name{font-weight:600;font-size:.83rem;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ci-qty-ctrl{display:flex;align-items:center;gap:.3rem;margin-top:.2rem;}
+.qty-btn{
+  width:20px;height:20px;border:1px solid var(--border);
+  background:var(--s3);color:var(--text2);border-radius:5px;
+  cursor:pointer;font-size:.75rem;display:flex;align-items:center;justify-content:center;
+  transition:all .18s;
+}
+.qty-btn:hover{border-color:var(--a1);color:var(--a1);}
+.ci-qty-num{font-size:.78rem;color:var(--text2);min-width:16px;text-align:center;}
+.ci-price{
+  font-family:'Clash Display',sans-serif;font-weight:700;
+  color:var(--a1);font-size:.9rem;flex-shrink:0;
+}
+.ci-rm{
+  width:24px;height:24px;display:flex;align-items:center;justify-content:center;
+  background:rgba(244,114,182,.1);color:var(--a2);
+  border:none;border-radius:6px;cursor:pointer;font-size:.8rem;
+  transition:all .18s;flex-shrink:0;
+}
+.ci-rm:hover{background:rgba(244,114,182,.25);}
+.cart-foot{padding:1rem 1.1rem;border-top:1px solid var(--border);}
+.cart-total-row{
+  display:flex;justify-content:space-between;align-items:center;margin-bottom:.9rem;
+}
+.ct-lbl{color:var(--text2);font-size:.85rem;}
+.ct-amt{
+  font-family:'Clash Display',sans-serif;font-size:1.35rem;font-weight:700;
+  background:linear-gradient(135deg,var(--a3),var(--a1));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.checkout-btn{
+  width:100%;padding:.85rem;border:none;border-radius:var(--r);cursor:pointer;
+  background:linear-gradient(135deg,var(--a1),var(--a2));
+  font-family:'Clash Display',sans-serif;font-size:.95rem;font-weight:700;color:#fff;
+  transition:all .2s;letter-spacing:.3px;
+}
+.checkout-btn:hover{opacity:.88;transform:translateY(-1px);box-shadow:0 8px 28px rgba(129,140,248,.3);}
+
+/* ORDERS */
+.section-gap{margin-top:1.5rem;}
+.no-results{
+  grid-column:1/-1;text-align:center;
+  padding:3rem;color:var(--text3);
+}
+.no-results-icon{font-size:3rem;margin-bottom:.75rem;}
+
+@media(max-width:900px){
+  .shop-layout{grid-template-columns:1fr;}
+  .stats-row{grid-template-columns:repeat(2,1fr);}
+}
+{% endblock %}
+
+{% block content %}
+<div class="container anim">
+
+<!-- STATS -->
+<div class="stats-row">
+  <div class="stat">
+    <div class="stat-icon si-purple">📦</div>
+    <div><div class="stat-num">{{ products|length }}</div><div class="stat-lbl">Products</div></div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon si-pink">🛒</div>
+    <div><div class="stat-num">{{ cart|length }}</div><div class="stat-lbl">In Cart</div></div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon si-green">✅</div>
+    <div><div class="stat-num">{{ order_count }}</div><div class="stat-lbl">My Orders</div></div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon si-amber">💰</div>
+    <div><div class="stat-num">₹{{ "%.0f"|format(total_spend) }}</div><div class="stat-lbl">Total Spent</div></div>
+  </div>
+</div>
+
+<!-- FILTERS -->
+<div class="filter-bar">
+  <a href="{{ url_for('index') }}" class="filter-chip {% if not category %}on{% endif %}">All</a>
+  {% for cat in categories %}
+  <a href="{{ url_for('index', cat=cat, q=search) }}" class="filter-chip {% if category==cat %}on{% endif %}">{{ cat }}</a>
+  {% endfor %}
+  <form action="{{ url_for('index') }}" method="GET" style="margin-left:auto;display:flex;gap:.4rem;">
+    {% if search %}<input type="hidden" name="q" value="{{ search }}">{% endif %}
+    {% if category %}<input type="hidden" name="cat" value="{{ category }}">{% endif %}
+    <select name="sort" class="sort-sel" onchange="this.form.submit()">
+      <option value="default"    {% if sort=='default' %}selected{% endif %}>Default</option>
+      <option value="price_asc"  {% if sort=='price_asc' %}selected{% endif %}>Price ↑</option>
+      <option value="price_desc" {% if sort=='price_desc' %}selected{% endif %}>Price ↓</option>
+      <option value="rating"     {% if sort=='rating' %}selected{% endif %}>Top Rated</option>
+      <option value="name"       {% if sort=='name' %}selected{% endif %}>A–Z</option>
+    </select>
+  </form>
+</div>
+
+{% if search %}
+<p style="color:var(--text2);font-size:.88rem;margin-bottom:1rem;">
+  🔍 Results for <strong style="color:var(--text)">"{{ search }}"</strong> — {{ products|length }} found
+  <a href="{{ url_for('index') }}" style="color:var(--a2);margin-left:.5rem;font-size:.8rem;">Clear ×</a>
+</p>
+{% endif %}
+
+<div class="shop-layout">
+
+  <!-- PRODUCTS -->
+  <div>
+    <div class="products-grid">
+      {% for p in products %}
+      <div class="pc anim" style="animation-delay:{{ loop.index0 * 0.04 }}s">
+        <a href="{{ url_for('product_detail', pid=p[0]) }}" class="pc-link">
+          <span class="pc-emoji">{{ p[4] or '📦' }}</span>
+          <div class="pc-cat">{{ p[5] or 'General' }}</div>
+          <div class="pc-name">{{ p[1] }}</div>
+          <div class="pc-stars">
+            {% set r = p[7]|float %}
+            {% for i in range(5) %}{{ '★' if i < r|int else ('½' if (r - i) >= 0.5 and i == r|int else '☆') }}{% endfor %}
+            <span style="color:var(--text3);font-size:.68rem;margin-left:2px;">{{ p[7] }} ({{ p[8] }})</span>
+          </div>
+          <div class="pc-price">₹{{ "%.2f"|format(p[2]) }}</div>
+          {% if p[3] == 0 %}
+            <span class="tag tag-red">❌ Out of stock</span>
+          {% elif p[3] <= 5 %}
+            <span class="tag tag-yellow">⚠️ {{ p[3] }} left</span>
+          {% else %}
+            <span class="tag tag-green">✅ In stock</span>
+          {% endif %}
+        </a>
+        {% if p[3] > 0 %}
+        <form method="POST" action="{{ url_for('add_cart') }}" class="pc-footer">
+          <input type="hidden" name="product_id" value="{{ p[0] }}">
+          <input type="number" name="quantity" value="1" min="1" max="{{ p[3] }}" class="pc-qty">
+          <button type="submit" class="pc-add">🛒 Add</button>
+          <button type="button" class="wish-btn {% if p[0] in wishlist_ids %}on{% endif %}"
+                  onclick="toggleWish({{ p[0] }}, this)" title="Wishlist">
+            {{ '❤️' if p[0] in wishlist_ids else '🤍' }}
+          </button>
+        </form>
+        {% else %}
+        <div class="pc-footer">
+          <button class="pc-add" style="opacity:.4;cursor:not-allowed;" disabled>Out of Stock</button>
+          <button type="button" class="wish-btn {% if p[0] in wishlist_ids %}on{% endif %}"
+                  onclick="toggleWish({{ p[0] }}, this)">
+            {{ '❤️' if p[0] in wishlist_ids else '🤍' }}
+          </button>
+        </div>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="no-results">
+        <div class="no-results-icon">🔍</div>
+        No products found{% if search %} for "{{ search }}"{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- RECENT ORDERS -->
+    <div class="card section-gap anim2">
+      <div class="card-hd">📋 Recent Orders</div>
+      {% if orders %}
+      <table class="tbl">
+        <tr><th>Order</th><th>Date</th><th>Amount</th><th>Status</th></tr>
+        {% for o in orders %}
+        <tr>
+          <td><strong style="color:var(--a1)">#{{ o[0] }}</strong></td>
+          <td>{{ o[1] }}</td>
+          <td>₹{{ "%.2f"|format(o[2]) }}</td>
+          <td>
+            {% if o[3] == 'confirmed' %}<span class="tag tag-green">✅ Confirmed</span>
+            {% elif o[3] == 'shipped'  %}<span class="tag tag-blue">🚚 Shipped</span>
+            {% elif o[3] == 'delivered'%}<span class="tag tag-purple">🎉 Delivered</span>
+            {% else %}<span class="tag tag-yellow">⏳ {{ o[3]|title }}</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+      {% else %}
+      <div class="empty"><div class="empty-icon">📭</div>No orders yet</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- CART SIDEBAR -->
+  <div class="cart-sticky anim3">
+    <div class="card">
+      <div class="card-hd">🛒 Cart {% if cart %}<span style="color:var(--text3);font-weight:400;font-size:.8rem;">({{ cart|length }} items)</span>{% endif %}</div>
+      {% if cart %}
+        {% for item in cart %}
+        <div class="cart-item">
+          <span class="ci-emoji">{{ item[3] or '📦' }}</span>
+          <div class="ci-info">
+            <div class="ci-name">{{ item[0] }}</div>
+            <div class="ci-qty-ctrl">
+              <form method="POST" action="{{ url_for('update_cart') }}" style="display:contents">
+                <input type="hidden" name="cart_id" value="{{ item[4] }}">
+                <input type="hidden" name="quantity" value="{{ item[1]-1 }}" id="dec-{{ item[4] }}">
+                <button type="submit" class="qty-btn">−</button>
+              </form>
+              <span class="ci-qty-num">{{ item[1] }}</span>
+              <form method="POST" action="{{ url_for('update_cart') }}" style="display:contents">
+                <input type="hidden" name="cart_id" value="{{ item[4] }}">
+                <input type="hidden" name="quantity" value="{{ item[1]+1 }}" id="inc-{{ item[4] }}">
+                <button type="submit" class="qty-btn">+</button>
+              </form>
+            </div>
+          </div>
+          <div class="ci-price">₹{{ "%.0f"|format(item[2]*item[1]) }}</div>
+          <form method="POST" action="{{ url_for('remove_cart') }}">
+            <input type="hidden" name="cart_id" value="{{ item[4] }}">
+            <button type="submit" class="ci-rm">✕</button>
+          </form>
+        </div>
+        {% endfor %}
+        <div class="cart-foot">
+          <div class="cart-total-row">
+            <span class="ct-lbl">Total</span>
+            <span class="ct-amt">₹{{ "%.2f"|format(cart_total) }}</span>
+          </div>
+          <a href="{{ url_for('checkout') }}" class="checkout-btn" style="display:block;text-align:center;text-decoration:none;">
+            🚀 Proceed to Checkout
+          </a>
+        </div>
+      {% else %}
+      <div class="empty">
+        <div class="empty-icon">🛒</div>
+        Cart is empty<br>
+        <span style="font-size:.8rem;">Pick something from the store!</span>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+function toggleWish(pid, btn) {
+  fetch('/wishlist/toggle', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+    body: 'product_id=' + pid
+  }).then(r => r.json()).then(data => {
+    if (data.status === 'added') {
+      btn.textContent = '❤️'; btn.classList.add('on');
+    } else {
+      btn.textContent = '🤍'; btn.classList.remove('on');
+    }
+  });
+}
+</script>
+{% endblock %}
