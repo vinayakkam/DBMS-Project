@@ -466,7 +466,7 @@ def admin_update_order_status():
         flash("Order status updated.", "success")
     except Exception as e: flash(f"Error: {e}", "error")
     return redirect(url_for("admin_panel"))
-
+print("http://127.0.0.1:5000")
 if __name__ == "__main__":
     serve(app, host="127.0.0.1", port=5000)
     print("http://127.0.0.1:5000")
